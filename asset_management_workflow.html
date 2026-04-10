@@ -239,6 +239,9 @@
   .tag.green { background: #ECFDF5; color: #065F46; border-color: #A7F3D0; }
   .tag.solid-blue { background: var(--section-a); color: #fff; border-color: var(--section-a); }
   .tag.solid-green { background: var(--section-b); color: #fff; border-color: var(--section-b); }
+  .tag.tag-a { background: #EBF3FF; color: #0066CC; border-color: #C5D9FF; }
+  .tag.tag-b { background: #ECFDF5; color: #00875A; border-color: #A7F3D0; }
+  .tag.tag-c { background: #F5F3FF; color: #7C3AED; border-color: #DDD6FE; }
 
   /* Screenshot */
   .ss-wrap {
@@ -398,7 +401,7 @@
   <div class="top-header-left">
     <div class="sop-label">SOP — Asset Management Dashboard</div>
     <div class="sop-title">Dashboard Configuration & Request Approval</div>
-    <div class="sop-sub">Complete admin walkthrough — survey setup, request approvals, and rejection flow</div>
+    <div class="sop-sub">Complete admin walkthrough — Master Setup, Survey Confirmation for Custom forms and Request approval or rejections.</div>
   </div>
   <div class="section-tabs" id="sectionTabs"></div>
 </div>
@@ -646,7 +649,7 @@ function renderCard() {
     // Completion
     card.innerHTML = `
       <div class="completion">
-        <div class="completion-icon">✓</div>
+        <div class="completion-icon" style="background:${sectionColor(currentSection)};border-radius:50%">✓</div>
         <h2>Section Complete</h2>
         <p>${currentSection === 'c' 
           ? 'Master Setup is complete. Move to Section 2 to configure survey forms for each asset flow.'
@@ -655,9 +658,9 @@ function renderCard() {
           : 'All request approval flows have been covered — Allocation (SR and Admin Driven), Reallocation, Agreement, and Rejection with Reason.'}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <button class="btn btn-prev" onclick="goBack()">← Back</button>
-          ${currentSection === 'c' ? `<button class="btn btn-next-a" onclick="switchSection('a')">Next: Survey Configuration →</button>` : ''}
-          ${currentSection === 'a' ? `<button class="btn btn-next-b" onclick="switchSection('b')">Next: Approving Requests →</button>` : ''}
-          <button class="btn btn-restart" onclick="restartSection()">Restart Section</button>
+          ${currentSection === 'c' ? `<button class="btn btn-next-${currentSection}" onclick="switchSection('a')">Next: Survey Configuration →</button>` : ''}
+          ${currentSection === 'a' ? `<button class="btn btn-next-${currentSection}" onclick="switchSection('b')">Next: Approving Requests →</button>` : ''}
+          <button class="btn btn-next-${currentSection}" onclick="restartSection()">Restart Section</button>
         </div>
       </div>
     `;
@@ -672,7 +675,7 @@ function renderCard() {
     i < s.path.length - 1 ? p + ' <span>›</span> ' : `<span>${p}</span>`
   ).join('');
 
-  const tagsHtml = s.tags.map(t => `<div class="tag ${t.type || ''}">${t.label}</div>`).join('');
+  const tagsHtml = s.tags.map(t => `<div class="tag tag-${col} ${t.type || ''}">${t.label}</div>`).join('');
   const noteHtml = s.note ? `<div class="note"><strong>Note —</strong> ${s.note}</div>` : '';
   const isLast = localIdx === totalInSection - 1;
 
@@ -697,12 +700,14 @@ function renderCard() {
     ${noteHtml}
     <div class="nav-row">
       <button class="btn btn-prev" onclick="prev()" ${currentStep === 0 && localIdx === 0 ? 'disabled' : ''}>← Previous</button>
-      <span class="counter">Step ${localIdx + 1} of ${totalInSection} &nbsp;·&nbsp; Section ${col.toUpperCase()}</span>
+      <span class="counter">Step ${localIdx + 1} of ${totalInSection} &nbsp;·&nbsp; Section ${sectionNumber(col)} of 3</span>
       <button class="btn btn-next-${col}" onclick="next()">${isLast ? 'Finish Section ✓' : 'Next →'}</button>
     </div>
   `;
 }
 
+function sectionColor(s){return{a:'#0066CC',b:'#00875A',c:'#7C3AED'}[s]||'#0066CC';}
+function sectionNumber(s){return{a:'1',b:'2',c:'3'}[s]||'1';}
 function render() {
   renderTabs();
   renderProgress();
